@@ -1,0 +1,46 @@
+bundle:
+  name: lakehouse-consorcios-bacen
+
+resources:
+  jobs:
+    JOB_Lakehouse_Consorcios_BACEN:
+      name: JOB_Lakehouse_Consorcios_BACEN_Bundle
+      parameters:
+        - name: serie
+          default: "11"
+        - name: ano
+          default: "2025"
+      tasks:
+        - task_key: bronze_selic
+          notebook_task:
+            notebook_path: ./02_bronze_selic..ipynb
+            source: WORKSPACE
+            base_parameters:
+              serie: "{{job.parameters.serie}}"
+              ano: "{{job.parameters.ano}}"
+        - task_key: silver_selic
+          depends_on:
+            - task_key: bronze_selic
+          notebook_task:
+            notebook_path: ./03_silver_merge.ipynb
+            source: WORKSPACE
+        - task_key: gold_indicadores
+          depends_on:
+            - task_key: silver_selic
+          notebook_task:
+            notebook_path: ./04_gold_indicadores.ipynb
+            source: WORKSPACE
+        - task_key: _data_quality
+          depends_on:
+            - task_key: gold_indicadores
+          notebook_task:
+            notebook_path: ./05_data_quality.ipynb
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+
+targets:
+  dev:
+    mode: development
+    default: true

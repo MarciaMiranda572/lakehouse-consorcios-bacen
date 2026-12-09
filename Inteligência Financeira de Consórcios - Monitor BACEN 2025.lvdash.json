@@ -1,0 +1,798 @@
+{
+  "datasets": [
+    {
+      "name": "selic_anual",
+      "displayName": "Selic Anual",
+      "config": {
+        "version": "1.1",
+        "source": "consorcios.gold.selic_anual",
+        "dimensions": [
+          {
+            "name": "ano",
+            "expr": "ano"
+          }
+        ],
+        "measures": [
+          {
+            "name": "selic_acumulada_anual",
+            "expr": "MAX(selic_acumulada_anual)"
+          },
+          {
+            "name": "dias_uteis",
+            "expr": "SUM(dias_uteis)"
+          },
+          {
+            "name": "taxa_media_diaria",
+            "expr": "AVG(taxa_media_diaria)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "selic_mensal",
+      "displayName": "Selic Mensal",
+      "config": {
+        "version": "1.1",
+        "source": "consorcios.gold.selic_mensal",
+        "dimensions": [
+          {
+            "name": "ano",
+            "expr": "ano"
+          },
+          {
+            "name": "mes",
+            "expr": "mes"
+          },
+          {
+            "name": "mes_data",
+            "expr": "CAST(CONCAT(CAST(ano AS STRING), '-', LPAD(CAST(mes AS STRING), 2, '0'), '-01') AS DATE)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "selic_acumulada_mensal",
+            "expr": "MAX(selic_acumulada_mensal)"
+          },
+          {
+            "name": "dias_uteis",
+            "expr": "SUM(dias_uteis)"
+          },
+          {
+            "name": "taxa_media_diaria",
+            "expr": "AVG(taxa_media_diaria)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "simulacao_rendimentos",
+      "displayName": "Simulação de Rendimentos",
+      "config": {
+        "version": "1.1",
+        "source": "consorcios.gold.simulacao_rendimentos",
+        "dimensions": [
+          {
+            "name": "ano",
+            "expr": "ano"
+          },
+          {
+            "name": "valor_aplicado",
+            "expr": "valor_aplicado"
+          }
+        ],
+        "measures": [
+          {
+            "name": "rendimento_estimado",
+            "expr": "SUM(rendimento_estimado)"
+          },
+          {
+            "name": "saldo_final",
+            "expr": "MAX(saldo_final)"
+          },
+          {
+            "name": "selic_acumulada_anual",
+            "expr": "MAX(selic_acumulada_anual)"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "monitor",
+      "displayName": "Monitor Executivo",
+      "layout": [
+        {
+          "widget": {
+            "name": "cabecalho",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Inteligência Financeira de Consórcios | Monitor BACEN 2025\n",
+                    "\n",
+                    "Série SELIC — Banco Central do Brasil | 2025 | Série SGS 11 (% a.d.) | Indicadores mensais validados com a série SGS 4390 | Rendimentos apresentados são simulações teóricas."
+                  ],
+                  "fields": []
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_ano",
+            "queries": [
+              {
+                "name": "ano_anual",
+                "query": {
+                  "datasetName": "selic_anual",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ano_mensal",
+                "query": {
+                  "datasetName": "selic_mensal",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ano_sim",
+                "query": {
+                  "datasetName": "simulacao_rendimentos",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "frame": {
+                "title": "Ano",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "ano",
+                    "queryName": "ano_anual",
+                    "displayName": "Ano"
+                  },
+                  {
+                    "fieldName": "ano",
+                    "queryName": "ano_mensal",
+                    "displayName": "Ano"
+                  },
+                  {
+                    "fieldName": "ano",
+                    "queryName": "ano_sim",
+                    "displayName": "Ano"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "card_selic_acumulada",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "selic_anual",
+                  "fields": [
+                    {
+                      "name": "selic_acumulada_anual",
+                      "expression": "MEASURE(`selic_acumulada_anual`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Selic Acumulada Anual (% a.a.)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "selic_acumulada_anual",
+                  "displayName": "Selic Acumulada Anual (% a.a.)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#EC4899",
+                    "fontWeight": 700
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_dias_uteis",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "selic_anual",
+                  "fields": [
+                    {
+                      "name": "dias_uteis",
+                      "expression": "MEASURE(`dias_uteis`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Dias Úteis Processados",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "dias_uteis",
+                  "displayName": "Dias Úteis Processados",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  },
+                  "style": {
+                    "foreground": "#EC4899",
+                    "fontWeight": 700
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_taxa_media",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "selic_anual",
+                  "fields": [
+                    {
+                      "name": "taxa_media_diaria",
+                      "expression": "MEASURE(`taxa_media_diaria`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Taxa Média Diária (% a.d.)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "taxa_media_diaria",
+                  "displayName": "Taxa Média Diária (% a.d.)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 4
+                    }
+                  },
+                  "style": {
+                    "foreground": "#EC4899",
+                    "fontWeight": 700
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "linha_selic_mensal",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "selic_mensal",
+                  "fields": [
+                    {
+                      "name": "mes_data",
+                      "expression": "`mes_data`"
+                    },
+                    {
+                      "name": "selic_acumulada_mensal",
+                      "expression": "MEASURE(`selic_acumulada_mensal`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Evolução Mensal da Selic Acumulada (% a.m.)",
+                "showTitle": true,
+                "description": "Selic acumulada em cada mês — valores percentuais, sem multiplicação adicional"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes_data",
+                  "displayName": "Mês",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "selic_acumulada_mensal",
+                  "displayName": "Selic Acumulada (% a.m.)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "hex": "#EC4899"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "coluna_rendimentos",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "simulacao_rendimentos",
+                  "fields": [
+                    {
+                      "name": "valor_aplicado",
+                      "expression": "`valor_aplicado`"
+                    },
+                    {
+                      "name": "rendimento_estimado",
+                      "expression": "MEASURE(`rendimento_estimado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Rendimentos Estimados por Valor Aplicado (R$) — Simulação Teórica",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "valor_aplicado",
+                  "displayName": "Valor Aplicado (R$)",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "rendimento_estimado",
+                  "displayName": "Rendimento Estimado (R$)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "hex": "#F9A8D4"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_simulacoes",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "simulacao_rendimentos",
+                  "fields": [
+                    {
+                      "name": "valor_aplicado",
+                      "expression": "`valor_aplicado`"
+                    },
+                    {
+                      "name": "rendimento_estimado",
+                      "expression": "MEASURE(`rendimento_estimado`)"
+                    },
+                    {
+                      "name": "saldo_final",
+                      "expression": "MEASURE(`saldo_final`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Detalhamento das Simulações — Valor Aplicado, Rendimento Estimado e Saldo Final (R$)",
+                "showTitle": true,
+                "description": "Simulações teóricas derivadas da Selic acumulada — não representam valores reais"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "valor_aplicado",
+                    "displayName": "Valor Aplicado (R$)",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "rendimento_estimado",
+                    "displayName": "Rendimento Estimado (R$)",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "saldo_final",
+                    "displayName": "Saldo Final (R$)",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 0
+                    }
+                  }
+                ]
+              },
+              "displayRowNumbers": false,
+              "rowsPerPage": 10,
+              "data": {
+                "queryName": "main"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "nota_metodologica",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Nota metodológica:** Os valores de rendimento e saldo final são **simulações teóricas** derivadas da Selic acumulada. A **unidade da série original (SELIC diária) está pendente de confirmação**. As taxas já estão expressas em valores percentuais. Nenhuma tabela de origem foi alterada."
+              ]
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1C1C1C",
+                "dark": "#1C1C1C"
+              },
+              "widgetBorderColor": {
+                "light": "#EC4899",
+                "dark": "#EC4899"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#0D0D0D",
+        "dark": "#0D0D0D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#1C1C1C",
+        "dark": "#1C1C1C"
+      },
+      "widgetBorderColor": {
+        "light": "#EC4899",
+        "dark": "#EC4899"
+      },
+      "fontColor": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF"
+      },
+      "selectionColor": {
+        "light": "#F9A8D4",
+        "dark": "#F9A8D4"
+      },
+      "visualizationColors": [
+        "#EC4899",
+        "#F9A8D4",
+        "#BE185D"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetPadding": 16,
+      "widgetMargin": 12,
+      "widgetCornerRadius": 12,
+      "fontSettings": {
+        "base": {
+          "fontColor": {
+            "light": "#FFFFFF",
+            "dark": "#FFFFFF"
+          }
+        },
+        "widgetTitle": {
+          "fontColor": {
+            "light": "#FFFFFF",
+            "dark": "#FFFFFF"
+          }
+        },
+        "widgetDescription": {
+          "fontColor": {
+            "light": "#A1A1AA",
+            "dark": "#A1A1AA"
+          }
+        },
+        "fieldTitle": {
+          "fontColor": {
+            "light": "#FFFFFF",
+            "dark": "#FFFFFF"
+          }
+        },
+        "fieldValue": {
+          "fontColor": {
+            "light": "#FFFFFF",
+            "dark": "#FFFFFF"
+          }
+        }
+      },
+      "gridLineColor": {
+        "light": "#3F3F46",
+        "dark": "#3F3F46"
+      },
+      "axisLineColor": {
+        "light": "#A1A1AA",
+        "dark": "#A1A1AA"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}

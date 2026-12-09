@@ -1,0 +1,13 @@
+/.local/
+/.venv/
+/.vscode/
+/.databricks/
+/.databrickscfg
+/.aws/
+/.agents/
+/.codex/
+/data/
+.env
+.env.*
+__pycache__/
+*.pyc
